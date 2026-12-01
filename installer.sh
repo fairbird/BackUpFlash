@@ -1,8 +1,8 @@
 #!/bin/bash
 ##setup command=wget https://raw.githubusercontent.com/fairbird/BackUpFlash/main/installer.sh -O - | /bin/sh
 
-version=13.6
-description=What is NEW :\n- Fix build_folder directory removal during image conversion
+version=13.7
+description=What is NEW :\n- Add Built-in QR Code for BackupFlash Web UI
 echo ""
 if [ ! -d "/usr/lib64" ]; then
 	LIBPATH="/usr/lib"
