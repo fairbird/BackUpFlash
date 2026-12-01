@@ -30,6 +30,7 @@ from Plugins.Extensions.backupflashe.tools.backup import *
 from Plugins.Extensions.backupflashe.tools.bftools import *
 from Plugins.Extensions.backupflashe.tools.convert import *
 from Plugins.Extensions.backupflashe.tools.compat import PY3
+from Plugins.Extensions.backupflashe.tools.qr import makeQR
 from Plugins.Extensions.backupflashe.tools.Console import Console
 from Plugins.Extensions.backupflashe.tools.webui import setWebSession, startWebServer, getLocalIP, WEBPORT
 
@@ -288,6 +289,7 @@ class Menu_Main(Screen):
 			skin_str += '</widget>\n'
 			skin_str += '<widget name="lab1" position="35,1260" size="1860,150" font="Regular;40" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="weburl" position="1900,1260" size="640,150" font="Regular;32" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="qrcode" position="2300,1080" size="150,150" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
 			for i in range(8):
 				row = i // max_cols
@@ -310,6 +312,7 @@ class Menu_Main(Screen):
 			skin_str += '</widget>\n'
 			skin_str += '<widget name="lab1" position="25,950" size="1397,115" font="Regular;30" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="weburl" position="1430,950" size="480,115" font="Regular;24" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="qrcode" position="1680,790" size="140,140" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
 			for i in range(8):
 				row = i // max_cols
@@ -332,6 +335,7 @@ class Menu_Main(Screen):
 			skin_str += '</widget>\n'
 			skin_str += ' <widget name="lab1" position="30,680" size="840,30" font="Regular;24" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>\n'
 			skin_str += ' <widget name="weburl" position="880,680" size="390,30" font="Regular;18" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1"/>\n'
+			skin_str += ' <widget name="qrcode" position="1100,540" size="130,130" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
 			for i in range(8):
 				row = i // max_cols
@@ -362,6 +366,8 @@ class Menu_Main(Screen):
 		}, -1)
 		self["lab1"] = Label("")
 		self["weburl"] = Label("")
+		self["qrcode"] = Pixmap()
+		self["qrcode"].hide()
 		self.deviceok = True
 		self.new_version = Ver
 		self.timer = eTimer()
@@ -484,7 +490,17 @@ class Menu_Main(Screen):
 
 	def layoutFinished(self):
 		try:
-			self["weburl"].setText("Web UI: http://%s:%s" % (getLocalIP(), WEBPORT))
+			url = "http://%s:%s/" % (getLocalIP(), WEBPORT)
+			self["weburl"].setText("Web UI: " + url)
+			if url.startswith("http://127.0.0.1:"):
+				self["qrcode"].hide()
+			else:
+				try:
+					makeQR(url, "/tmp/backupflash_qr.png")
+					self["qrcode"].instance.setPixmapFromFile("/tmp/backupflash_qr.png")
+					self["qrcode"].show()
+				except:
+					self["qrcode"].hide()
 		except:
 			pass
 		if config.backupflashe.update.value:
