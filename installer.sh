@@ -1,8 +1,8 @@
 #!/bin/bash
 ##setup command=wget https://raw.githubusercontent.com/fairbird/BackUpFlash/main/installer.sh -O - | /bin/sh
 
-version=13.7
-description=What is NEW :\n- Add Built-in QR Code for BackupFlash Web UI
+version=13.8
+description=What is NEW :\n- Update GoRecovery
 echo ""
 if [ ! -d "/usr/lib64" ]; then
 	LIBPATH="/usr/lib"
