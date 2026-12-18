@@ -35,6 +35,8 @@ from Plugins.Extensions.backupflashe.tools.convert import *
 from Plugins.Extensions.backupflashe.tools.compat import PY3
 from Plugins.Extensions.backupflashe.tools.qr import makeQR
 from Plugins.Extensions.backupflashe.tools.Console import Console
+from Plugins.Extensions.backupflashe.tools.flashinternal import FlashInternal
+
 from Plugins.Extensions.backupflashe.tools.webui import setWebSession, startWebServer, getLocalIP, WEBPORT
 
 _webserver_started = [False]
@@ -276,6 +278,14 @@ class Menu_Main(Screen):
 			os.makedirs(self.icons_dir)
 		self.icon_files = [f for f in os.listdir(self.icons_dir) if f.endswith('.png') and f != 'background-icon.png']
 		self.icon_files.sort()
+		flash_icon = "flash_image.png"
+		if flash_icon in self.icon_files:
+			self.icon_files.remove(flash_icon)
+			recovery_index = next((index for index, name in enumerate(self.icon_files) if "recovery" in name.lower()), None)
+			if recovery_index is None:
+				self.icon_files.append(flash_icon)
+			else:
+				self.icon_files.insert(recovery_index + 1, flash_icon)
 		self.num_icons = len(self.icon_files)
 		self.selected = 0
 		self.page = 0
@@ -352,6 +362,7 @@ class Menu_Main(Screen):
 			skin_str += '</screen>'
 		self.skin = skin_str
 		Screen.__init__(self, session)
+		Menu_Main._instance = self
 		title_text = "BackupFlash V " + str(Ver)
 		self["title_label"] = Label(title_text)
 		for i in range(8):
@@ -479,9 +490,9 @@ class Menu_Main(Screen):
 	def updateList(self):
 		dellog()
 		if len(mounted_devices) > 0:
-			self["lab1"].setText(_("Detecting mounted devices"))
 			self.deviceok = True
 			config.backupflashe.device_path = ConfigSelection(choices=mounted_devices)
+			self["lab1"].setText(_("Detecting mounted devices (%s)" % config.backupflashe.device_path.value))
 			self.updateDisplay()
 		else:
 			self["lab1"].setText(_("Sorry no device mounted found.\nPlease check your media in devices manager."))
@@ -559,7 +570,9 @@ class Menu_Main(Screen):
 		elif 'convert' in selected_icon:
 			self.convertimage()
 		elif 'recovery' in selected_icon:
-			self.red()
+			self.recovery()
+		elif selected_icon == "flash_image":
+			self.doFlash()
 		elif 'log' in selected_icon:
 			self.showLog()
 		else:
@@ -569,8 +582,29 @@ class Menu_Main(Screen):
 		self.session.open(Console, title=_("BackupFlash Log"), cmdlist=["cat %s" % logfile])
 
 	def doFlash(self):
-		self.session.open(
-			MessageBox, "Sorry Flash feature not working.\nPlease Flash the image from recovery mode more safe more stable.", MessageBox.TYPE_ERROR, timeout=8)
+		if not self.deviceok:
+			return
+		message = _(
+			"WARNING!\n\n"
+			"This operation will erase the image currently installed in the internal flash "
+			"and replace it with a new image.\n\n"
+			"External storage devices and their contents will not be erased.\n\n"
+			"Do you want to continue?"
+		)
+		self.session.openWithCallback(
+			self.flashImageWarningDone,
+			MessageBox,
+			message,
+			MessageBox.TYPE_YESNO,
+			default=False,
+			timeout=0
+		)
+
+	def flashImageWarningDone(self, answer):
+		if not answer:
+			return
+		device_path = config.backupflashe.device_path.value
+		FlashInternal(self.session, device_path)
 
 	def BackUpListSelect(self):
 		list = []
@@ -683,7 +717,7 @@ class Menu_Main(Screen):
 				return
 			self.session.open(doConvert, device_path, getname)
 
-	def red(self,):
+	def recovery(self,):
 		self.session.openWithCallback(self.GoRecovery, MessageBox, _(
 			'Really shutdown now (To Go to Recovery Mode) ?!!'), MessageBox.TYPE_YESNO)
 
@@ -900,7 +934,11 @@ class Setup_Menu(Screen, ConfigListScreen):
 		for x in self['config'].list:
 			x[1].save()
 		configfile.save()
+		menu_main = getattr(Menu_Main, "_instance", None)
+		if menu_main is not None:
+			menu_main.updateList()
 		self.close()
+		
 
 	def showMenuoptions(self):
 		self.session.open(SelectionScreen)
