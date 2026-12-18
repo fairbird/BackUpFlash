@@ -24,6 +24,9 @@ from Components.config import getConfigListEntry, ConfigSubsection, config, Conf
 from os import listdir as os_listdir
 import datetime
 import os
+import shutil
+import subprocess
+import tempfile
 
 from Plugins.Extensions.backupflashe.tools.skin import *
 from Plugins.Extensions.backupflashe.tools.backup import *
@@ -685,13 +688,58 @@ class Menu_Main(Screen):
 			'Really shutdown now (To Go to Recovery Mode) ?!!'), MessageBox.TYPE_YESNO)
 
 	def GoRecovery(self, answer=False):
-		if answer:
-			b = open("/proc/stb/fp/boot_mode", "w")
-			b.write("rescue")
-			b.close()
-			quitMainloop(2)
-		else:
+		if not answer:
 			self.close()
+			return
+		try:
+			model = ""
+			try:
+				with open("/proc/stb/info/model", "r") as f:
+					model = f.read().strip().lower()
+			except IOError:
+				pass
+			if model in ("one", "two") or boxtype in ("dreamone", "dreamtwo"):
+				rescue_tool = "/usr/sbin/to-the-rescue"
+				if os.path.isfile(rescue_tool) and os.access(rescue_tool, os.X_OK):
+					try:
+						subprocess.call([rescue_tool])
+					except OSError:
+						pass
+			flag_path = "/dev/block/by-name/flag"
+			boot_options = "/dev/block/by-name/bootoptions"
+			boot_mode = "/proc/stb/fp/boot_mode"
+			if os.path.exists(flag_path):
+				with open(flag_path, "w") as f:
+					f.write("0")
+			elif os.path.exists(boot_options):
+				mount_point = tempfile.mkdtemp(prefix="backupflash-bootoptions-")
+				mounted = False
+				try:
+					if subprocess.call(["mount", boot_options, mount_point]) != 0:
+						raise IOError("Unable to mount the bootoptions partition.")
+					mounted = True
+					recovery_file = os.path.join(mount_point, "STARTUP_RECOVERY")
+					if not os.path.isfile(recovery_file):
+						raise IOError("STARTUP_RECOVERY is missing from the bootoptions partition.")
+					shutil.copyfile(recovery_file, os.path.join(mount_point, "STARTUP_ONCE"))
+					subprocess.call(["sync"])
+				finally:
+					if mounted:
+						if subprocess.call(["umount", mount_point]) != 0:
+							raise IOError("Unable to unmount the bootoptions partition.")
+					os.rmdir(mount_point)
+			elif os.path.exists(boot_mode):
+				with open(boot_mode, "w") as f:
+					f.write("rescue")
+			else:
+				raise IOError("No supported Recovery Loader interface was found.")
+			deep_file = "/etc/enigma2/.deep"
+			if os.path.exists(deep_file):
+				os.remove(deep_file)
+			subprocess.call(["sync"])
+			quitMainloop(2)
+		except Exception as error:
+			self.session.open(MessageBox,_("Failed to activate Recovery Mode:\n%s") % str(error),MessageBox.TYPE_ERROR,timeout=8)
 
 	def flashOnline(self,):
 		configfile.save()
