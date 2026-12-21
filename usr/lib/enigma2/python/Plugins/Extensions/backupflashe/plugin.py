@@ -300,7 +300,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="1690,110" size="800,55" font="Regular;45" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += '<widget name="lab1" position="35,1260" size="1860,150" font="Regular;40" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="lab1" position="35,1260" size="1860,150" font="Regular;40" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="help_label" position="65,235" size="2430,70" font="Regular;48" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += '<widget name="weburl" position="1900,1260" size="640,150" font="Regular;32" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="qrcode" position="2300,1080" size="150,150" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -323,7 +324,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="1270,80" size="600,40" font="Regular;32" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += '<widget name="lab1" position="25,950" size="1397,115" font="Regular;30" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="lab1" position="25,950" size="1397,115" font="Regular;30" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="help_label" position="50,165" size="1820,60" font="Regular;35" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += '<widget name="weburl" position="1430,950" size="480,115" font="Regular;24" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="qrcode" position="1680,790" size="140,140" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -346,7 +348,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="850,55" size="400,30" font="Regular;22" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += ' <widget name="lab1" position="30,680" size="840,30" font="Regular;24" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>\n'
+			skin_str += ' <widget name="lab1" position="30,680" size="840,30" font="Regular;24" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1"/>\n'
+			skin_str += ' <widget name="help_label" position="30,110" size="1220,42" font="Regular;24" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += ' <widget name="weburl" position="880,680" size="390,30" font="Regular;18" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1"/>\n'
 			skin_str += ' <widget name="qrcode" position="1100,540" size="130,130" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -378,6 +381,7 @@ class Menu_Main(Screen):
 			"ok": self.actionOk,
 			"cancel": self.close,
 		}, -1)
+		self["help_label"] = Label("")
 		self["lab1"] = Label("")
 		self["weburl"] = Label("")
 		self["qrcode"] = Pixmap()
@@ -414,7 +418,25 @@ class Menu_Main(Screen):
 				self["icon_" + str(i)].hide()
 				self["label_" + str(i)].hide()
 				self["cursor_" + str(i)].hide()
+		self.updateIconHelp()
 		self.updateSummaryText()
+
+	def updateIconHelp(self):
+		help_texts = {
+			"backup_image": _("This option to create a backup of the current internal image or an external image."),
+			"flash_image": _("This option to select an image and flash it to the internal flash."),
+			"convert_image": _("This option to convert a compressed image to ZIP format."),
+			"download_image": _("This option to browse image teams and download an image."),
+			"recovery_mode": _("This option to reboot the receiver into Recovery Mode."),
+			"setup": _("This option to configure the backup path, compression, online updates and other plugin settings."),
+			"log": _("This option to view the BackupFlash operation log.")
+		}
+
+		if 0 <= self.selected < self.num_icons:
+			icon_name = os.path.splitext(self.icon_files[self.selected])[0].lower()
+			self["help_label"].setText(help_texts.get(icon_name, ""))
+		else:
+			self["help_label"].setText("")
 
 	def updateSummaryText(self):
 		if self.num_icons > 0 and 0 <= self.selected < self.num_icons:
