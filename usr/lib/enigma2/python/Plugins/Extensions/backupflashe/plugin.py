@@ -35,6 +35,8 @@ from Plugins.Extensions.backupflashe.tools.convert import *
 from Plugins.Extensions.backupflashe.tools.compat import PY3
 from Plugins.Extensions.backupflashe.tools.qr import makeQR
 from Plugins.Extensions.backupflashe.tools.Console import Console
+from Plugins.Extensions.backupflashe.tools.flashinternal import FlashInternal
+
 from Plugins.Extensions.backupflashe.tools.webui import setWebSession, startWebServer, getLocalIP, WEBPORT
 
 _webserver_started = [False]
@@ -276,6 +278,14 @@ class Menu_Main(Screen):
 			os.makedirs(self.icons_dir)
 		self.icon_files = [f for f in os.listdir(self.icons_dir) if f.endswith('.png') and f != 'background-icon.png']
 		self.icon_files.sort()
+		flash_icon = "flash_image.png"
+		if flash_icon in self.icon_files:
+			self.icon_files.remove(flash_icon)
+			recovery_index = next((index for index, name in enumerate(self.icon_files) if "recovery" in name.lower()), None)
+			if recovery_index is None:
+				self.icon_files.append(flash_icon)
+			else:
+				self.icon_files.insert(recovery_index + 1, flash_icon)
 		self.num_icons = len(self.icon_files)
 		self.selected = 0
 		self.page = 0
@@ -290,7 +300,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="1690,110" size="800,55" font="Regular;45" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += '<widget name="lab1" position="35,1260" size="1860,150" font="Regular;40" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="lab1" position="35,1260" size="1860,150" font="Regular;40" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="help_label" position="65,235" size="2430,70" font="Regular;48" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += '<widget name="weburl" position="1900,1260" size="640,150" font="Regular;32" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="qrcode" position="2300,1080" size="150,150" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -313,7 +324,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="1270,80" size="600,40" font="Regular;32" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += '<widget name="lab1" position="25,950" size="1397,115" font="Regular;30" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="lab1" position="25,950" size="1397,115" font="Regular;30" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
+			skin_str += '<widget name="help_label" position="50,165" size="1820,60" font="Regular;35" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += '<widget name="weburl" position="1430,950" size="480,115" font="Regular;24" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1" zPosition="1"/>\n'
 			skin_str += '<widget name="qrcode" position="1680,790" size="140,140" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -336,7 +348,8 @@ class Menu_Main(Screen):
 			skin_str += '<widget source="global.CurrentTime" render="Label" position="850,55" size="400,30" font="Regular;22" halign="right" valign="center" foregroundColor="#003584ba" backgroundColor="#16000000" transparent="1">\n'
 			skin_str += '  <convert type="ClockToText">Format:%a %d %B %Y</convert>\n'
 			skin_str += '</widget>\n'
-			skin_str += ' <widget name="lab1" position="30,680" size="840,30" font="Regular;24" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>\n'
+			skin_str += ' <widget name="lab1" position="30,680" size="840,30" font="Regular;24" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1"/>\n'
+			skin_str += ' <widget name="help_label" position="30,110" size="1220,42" font="Regular;24" halign="center" valign="center" foregroundColor="#00ffc435" backgroundColor="#00000000" transparent="1"/>\n'
 			skin_str += ' <widget name="weburl" position="880,680" size="390,30" font="Regular;18" halign="right" valign="center" foregroundColor="#0000ff00" backgroundColor="#16000000" transparent="1"/>\n'
 			skin_str += ' <widget name="qrcode" position="1100,540" size="130,130" zPosition="2" scale="1" alphatest="blend"/>\n'
 			max_cols = 4
@@ -352,6 +365,7 @@ class Menu_Main(Screen):
 			skin_str += '</screen>'
 		self.skin = skin_str
 		Screen.__init__(self, session)
+		Menu_Main._instance = self
 		title_text = "BackupFlash V " + str(Ver)
 		self["title_label"] = Label(title_text)
 		for i in range(8):
@@ -367,6 +381,7 @@ class Menu_Main(Screen):
 			"ok": self.actionOk,
 			"cancel": self.close,
 		}, -1)
+		self["help_label"] = Label("")
 		self["lab1"] = Label("")
 		self["weburl"] = Label("")
 		self["qrcode"] = Pixmap()
@@ -403,7 +418,25 @@ class Menu_Main(Screen):
 				self["icon_" + str(i)].hide()
 				self["label_" + str(i)].hide()
 				self["cursor_" + str(i)].hide()
+		self.updateIconHelp()
 		self.updateSummaryText()
+
+	def updateIconHelp(self):
+		help_texts = {
+			"backup_image": _("This option to create a backup of the current internal image or an external image."),
+			"flash_image": _("This option to select an image and flash it to the internal flash."),
+			"convert_image": _("This option to convert a compressed image to ZIP format."),
+			"download_image": _("This option to browse image teams and download an image."),
+			"recovery_mode": _("This option to reboot the receiver into Recovery Mode."),
+			"setup": _("This option to configure the backup path, compression, online updates and other plugin settings."),
+			"log": _("This option to view the BackupFlash operation log.")
+		}
+
+		if 0 <= self.selected < self.num_icons:
+			icon_name = os.path.splitext(self.icon_files[self.selected])[0].lower()
+			self["help_label"].setText(help_texts.get(icon_name, ""))
+		else:
+			self["help_label"].setText("")
 
 	def updateSummaryText(self):
 		if self.num_icons > 0 and 0 <= self.selected < self.num_icons:
@@ -479,9 +512,9 @@ class Menu_Main(Screen):
 	def updateList(self):
 		dellog()
 		if len(mounted_devices) > 0:
-			self["lab1"].setText(_("Detecting mounted devices"))
 			self.deviceok = True
 			config.backupflashe.device_path = ConfigSelection(choices=mounted_devices)
+			self["lab1"].setText(_("Detecting mounted devices (%s)" % config.backupflashe.device_path.value))
 			self.updateDisplay()
 		else:
 			self["lab1"].setText(_("Sorry no device mounted found.\nPlease check your media in devices manager."))
@@ -559,7 +592,9 @@ class Menu_Main(Screen):
 		elif 'convert' in selected_icon:
 			self.convertimage()
 		elif 'recovery' in selected_icon:
-			self.red()
+			self.recovery()
+		elif selected_icon == "flash_image":
+			self.doFlash()
 		elif 'log' in selected_icon:
 			self.showLog()
 		else:
@@ -569,8 +604,29 @@ class Menu_Main(Screen):
 		self.session.open(Console, title=_("BackupFlash Log"), cmdlist=["cat %s" % logfile])
 
 	def doFlash(self):
-		self.session.open(
-			MessageBox, "Sorry Flash feature not working.\nPlease Flash the image from recovery mode more safe more stable.", MessageBox.TYPE_ERROR, timeout=8)
+		if not self.deviceok:
+			return
+		message = _(
+			"WARNING!\n\n"
+			"This operation will erase the image currently installed in the internal flash "
+			"and replace it with a new image.\n\n"
+			"External storage devices and their contents will not be erased.\n\n"
+			"Do you want to continue?"
+		)
+		self.session.openWithCallback(
+			self.flashImageWarningDone,
+			MessageBox,
+			message,
+			MessageBox.TYPE_YESNO,
+			default=False,
+			timeout=0
+		)
+
+	def flashImageWarningDone(self, answer):
+		if not answer:
+			return
+		device_path = config.backupflashe.device_path.value
+		FlashInternal(self.session, device_path)
 
 	def BackUpListSelect(self):
 		list = []
@@ -683,7 +739,7 @@ class Menu_Main(Screen):
 				return
 			self.session.open(doConvert, device_path, getname)
 
-	def red(self,):
+	def recovery(self,):
 		self.session.openWithCallback(self.GoRecovery, MessageBox, _(
 			'Really shutdown now (To Go to Recovery Mode) ?!!'), MessageBox.TYPE_YESNO)
 
@@ -900,7 +956,11 @@ class Setup_Menu(Screen, ConfigListScreen):
 		for x in self['config'].list:
 			x[1].save()
 		configfile.save()
+		menu_main = getattr(Menu_Main, "_instance", None)
+		if menu_main is not None:
+			menu_main.updateList()
 		self.close()
+		
 
 	def showMenuoptions(self):
 		self.session.open(SelectionScreen)
