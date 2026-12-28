@@ -122,6 +122,7 @@ class teamsScreen(Screen):
 		teams.append((_("OpenVIX"), "OpenVIX"))
 		teams.append((_("OpenVIX-Unoffical"), "OpenVIX-Unoffical"))
 		teams.append((_("PurE2"), "PurE2"))
+		teams.append((_("OpenTR"), "OpenTR"))
 		teams.append((_("OpenDroid"), "OpenDroid"))
 		teams.append((_("OpenSatlodge"), "OpenSatlodge"))
 		teams.append((_("TeamBlue"), "TeamBlue"))
@@ -468,6 +469,26 @@ class imagesScreen(Screen):
 				if not boxtype in imageName:
 					continue
 				images.append((imageName,imagePath))
+
+		if self.teamName == "OpenTR":
+			imagesPath = "https://levi-45.github.io/opentr-images/"
+			regx = b'''<a class="dl-btn [^"]+" href="(https://github\.com/levi-45/opentr-images/releases/download/[^"]+)" data-asset="([^"]+)"'''
+			rimages = get_images(imagesPath, regx)
+			seen = set()
+			for item in rimages:
+				imagePath = item[0]
+				imageName = item[1]
+				if PY3:
+					imagePath = imagePath.decode()
+					imageName = imageName.decode()
+				if not imageName.endswith(".zip") or imageName.endswith("_web.zip"):
+					continue
+				if boxtype not in imageName:
+					continue
+				if imageName in seen:
+					continue
+				seen.add(imageName)
+				images.append((imageName, imagePath))
 
 		if self.teamName == "Demonisat":
 			if boxtype == "dm520":
