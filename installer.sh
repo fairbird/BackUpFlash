@@ -1,8 +1,8 @@
 #!/bin/bash
 ##setup command=wget https://raw.githubusercontent.com/fairbird/BackUpFlash/main/installer.sh -O - | /bin/sh
 
-version=13.9
-description=What is NEW :\n- Add new feature - Flash image
+version=14.0
+description=What is NEW :\n- Add OpenTR team support for image downloads
 echo ""
 if [ ! -d "/usr/lib64" ]; then
 	LIBPATH="/usr/lib"

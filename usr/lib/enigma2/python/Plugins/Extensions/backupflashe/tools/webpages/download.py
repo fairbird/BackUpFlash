@@ -12,7 +12,7 @@ try:
 except ImportError:
 	from urllib import quote
 
-from ..flashonline import teamsScreen, imagesScreen
+from ..imagedownload import teamsScreen, imagesScreen
 from ..download import imagedownloadScreen
 from ..webui import PAGE_HEAD, PAGE_FOOT, boxtype, getConfiguredDevicePath, getWebSession
 
@@ -147,4 +147,3 @@ WEB_PAGE = {
 	"order": 50,
 	"resource": DownloadPage
 }
-

@@ -83,7 +83,7 @@ else:
 if isUHD():
 	if DreamOS():
 		SKIN_doFlash = """
-<screen name="Flash image" position="center,center" size="1528,978" title="Flash image" backgroundColor="#16000000" >
+<screen name="Flash image" position="center,center" size="1728,1300" title="Flash image" backgroundColor="#16000000" >
 <widget source="Title" render="Label" font="Regular;45" foregroundColor="#00bab329" position="25,5" size="1685,110" transparent="1"/>
   <widget name="list" position="25,125" size="1678,908" scrollbarMode="showOnDemand" foregroundColor="#00ffffff" backgroundColor="#16000000"/>
   <widget name="lab1" position="25,1045" size="1673,144" font="Regular;45" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>
@@ -95,7 +95,7 @@ if isUHD():
 """.format(resolveFilename(SCOPE_PLUGINS, 'Extensions/backupflashe'))
 	else:
 		SKIN_doFlash = """
-<screen name="Flash image" position="center,center" size="1528,978" title="Flash image" backgroundColor="#16000000" >
+<screen name="Flash image" position="center,center" size="1728,1300" title="Flash image" backgroundColor="#16000000" >
 <widget source="Title" render="Label" font="Regular;45" foregroundColor="#00bab329" position="25,5" size="1685,110" transparent="1"/>
   <widget name="list" font="Regular;40" itemHeight="55" position="25,125" size="1678,908" scrollbarMode="showOnDemand" foregroundColor="#00ffffff" backgroundColor="#16000000"/>
   <widget name="lab1" position="25,1045" size="1673,144" font="Regular;45" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>
@@ -108,7 +108,7 @@ if isUHD():
 elif isFullHD():
 	if DreamOS():
 		SKIN_doFlash = """
-<screen name="Flash image" position="center,center" size="1146,734" title="Flash image" backgroundColor="#16000000" >
+<screen name="Flash image" position="center,center" size="1300,980" title="Flash image" backgroundColor="#16000000" >
 <widget source="Title" render="Label" font="Regular;35" foregroundColor="#00bab329" position="20,5" size="1264,82" transparent="1"/>
   <widget name="list" position="20,95" size="1259,681" scrollbarMode="showOnDemand" foregroundColor="#00ffffff" backgroundColor="#16000000"/>
   <widget name="lab1" position="20,785" size="1255,108" font="Regular;35" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>
@@ -120,7 +120,7 @@ elif isFullHD():
 """.format(resolveFilename(SCOPE_PLUGINS, 'Extensions/backupflashe'))
 	else:
 		SKIN_doFlash = """
-<screen name="Flash image" position="center,center" size="1146,734" title="Flash image" backgroundColor="#16000000" >
+<screen name="Flash image" position="center,center" size="1300,980" title="Flash image" backgroundColor="#16000000" >
 <widget source="Title" render="Label" font="Regular;35" foregroundColor="#00bab329" position="20,5" size="1264,82" transparent="1"/>
   <widget name="list" font="Regular;30" itemHeight="40" position="20,95" size="1259,681" scrollbarMode="showOnDemand" foregroundColor="#00ffffff" backgroundColor="#16000000"/>
   <widget name="lab1" position="20,785" size="1255,108" font="Regular;35" valign="center" foregroundColor="#00ffc435" backgroundColor="#16000000" transparent="1"/>

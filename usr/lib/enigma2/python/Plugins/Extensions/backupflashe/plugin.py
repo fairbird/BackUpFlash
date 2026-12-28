@@ -588,7 +588,7 @@ class Menu_Main(Screen):
 		elif 'backup' in selected_icon or 'blackup' in selected_icon:
 			self.BackUpListSelect()
 		elif 'download' in selected_icon:
-			self.flashOnline()
+			self.imagedownload()
 		elif 'convert' in selected_icon:
 			self.convertimage()
 		elif 'recovery' in selected_icon:
@@ -797,9 +797,9 @@ class Menu_Main(Screen):
 		except Exception as error:
 			self.session.open(MessageBox,_("Failed to activate Recovery Mode:\n%s") % str(error),MessageBox.TYPE_ERROR,timeout=8)
 
-	def flashOnline(self,):
+	def imagedownload(self,):
 		configfile.save()
-		from Plugins.Extensions.backupflashe.tools.flashonline import teamsScreen
+		from Plugins.Extensions.backupflashe.tools.imagedownload import teamsScreen
 		device_path = config.backupflashe.device_path.value
 		# logdata('selected device path', device_path)
 		self.session.open(teamsScreen, device_path)
