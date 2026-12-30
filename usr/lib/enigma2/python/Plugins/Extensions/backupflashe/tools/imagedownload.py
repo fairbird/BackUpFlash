@@ -102,6 +102,7 @@ class teamsScreen(Screen):
 		teams.append((_("Merlin4"), "Merlin4"))
 		teams.append((_("Satlodge"), "Satlodge"))
 		teams.append((_("Newnigma2"), "Newnigma2"))
+		teams.append((_("Newnigma2 Python3"), "Newnigma2-Python3"))
 		teams.append((_("TSimage"), "TSimage"))
 		#teams.append((_("OoZooN"), "OoZooN")) ## No more Team
 		#teams.append((_("Demonisat"), "Demonisat")) ## Server down
@@ -467,6 +468,21 @@ class imagesScreen(Screen):
 					imageName = imageName.decode()
 				imagePath = os.path.join("http://feed.newnigma2.to/daily/images/", imageName)
 				if not boxtype in imageName:
+					continue
+				images.append((imageName,imagePath))
+
+		if self.teamName == "Newnigma2-Python3":
+			imagesPath = "http://feed.newnigma2.to/daily/oe8.0/images/"
+			regx = b'''<a href="(.*?)">(.*?)</a>'''
+			rimages = get_images(imagesPath, regx)
+			for item in rimages:
+				imageName = item[1]
+				if PY3:
+					imageName = imageName.decode()
+				imagePath = os.path.join("http://feed.newnigma2.to/daily/oe8.0/images/", imageName)
+				if not boxtype in imageName:
+					continue
+				if not imageName.endswith(".zip"):
 					continue
 				images.append((imageName,imagePath))
 
