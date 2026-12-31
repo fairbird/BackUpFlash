@@ -1409,6 +1409,18 @@ def _validateOfgwriteTarget(target, role, log, target_source=None):
 		return
 
 	if target == "dreambox-rootfs":
+		block_device = "/dev/%s" % target
+		try:
+			block_stat = os.stat(block_device)
+		except OSError:
+			block_stat = None
+
+		if block_stat and stat.S_ISBLK(block_stat.st_mode):
+			_writeLog(log, "Verified rootfs block target: %s (rdev=%s; source=%s)" % (
+				block_device, block_stat.st_rdev, target_source or "unknown"
+			))
+			return
+
 		mtd_info = _getMtdInfo()
 		matches = [name for name, info in mtd_info.items() if info["name"].lower() == target]
 		if len(matches) != 1:
@@ -1577,9 +1589,20 @@ def _findGptPartition(disk_name, names, log=None):
 
 
 def _hasGpt(target, log):
-	if _mtdNumberFromTarget(target) is not None or target == "dreambox-rootfs":
+	if _mtdNumberFromTarget(target) is not None:
 		_writeLog(log, "GPT check not applicable to MTD rootfs target: %s" % target)
 		return False
+
+	if target == "dreambox-rootfs":
+		device = "/dev/%s" % target
+		try:
+			is_block = stat.S_ISBLK(os.stat(device).st_mode)
+		except OSError:
+			is_block = False
+
+		if not is_block:
+			_writeLog(log, "GPT check not applicable to MTD rootfs target: %s" % target)
+			return False
 
 	parent = _blockParentName(target)
 	if not parent:
@@ -1622,6 +1645,9 @@ def _getFlashLayout(model, log):
 	if rootfs_target and rootfs_target.startswith(("mmcblk", "sd", "boot")):
 		layout["kind"] = "ext4"
 		layout["rootfs"] = "/dev/%s" % rootfs_target
+	elif rootfs_target == "dreambox-rootfs" and os.path.exists("/dev/dreambox-rootfs") and stat.S_ISBLK(os.stat("/dev/dreambox-rootfs").st_mode):
+		layout["kind"] = "ext4"
+		layout["rootfs"] = "/dev/dreambox-rootfs"
 	elif mtd_rootfs is not None:
 		layout["rootfs"] = "/dev/mtdblock%s" % mtd_rootfs
 		layout["kind"] = "mtd"
@@ -2477,8 +2503,8 @@ def _ofgwriteBinary(boxtype):
 		name = "ofgwrite-mipsel"
 
 	path = os.path.join(OFGWRITE_BIN_DIR, name)
-	if not os.path.isfile(path) or not os.access(path, os.X_OK):
-		raise RuntimeError("The required ofgwrite executable is missing or not executable: %s" % path)
+	if not os.path.isfile(path) or not os.access(path, os.R_OK):
+		raise RuntimeError("The required ofgwrite executable is missing or unreadable: %s" % path)
 	return path
 
 
